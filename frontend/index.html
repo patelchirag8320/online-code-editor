@@ -1,0 +1,52 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Online Code Editor</title>
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
+  <style>
+    body{font-family:Arial;background:#f4f4f4;padding:20px}
+    textarea{width:100%;height:200px}
+    button{padding:10px 20px;margin-top:10px}
+    pre{background:#000;color:#0f0;padding:10px}
+  </style>
+</head>
+<body>
+
+<div id="root"></div>
+
+<script type="text/babel">
+function App(){
+  const [code,setCode] = React.useState("console.log('Hello World')");
+  const [output,setOutput] = React.useState("");
+
+  const runCode = async () => {
+    const res = await fetch("http://localhost:5000/run",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({code})
+    });
+
+    const data = await res.json();
+    setOutput(data.output);
+  }
+
+  return (
+    <div>
+      <h2>Online Code Editor</h2>
+      <textarea value={code} onChange={e=>setCode(e.target.value)} />
+      <br/>
+      <button onClick={runCode}>Run Code</button>
+      <h3>Output</h3>
+      <pre>{output}</pre>
+    </div>
+  )
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>)
+</script>
+
+</body>
+</html>
